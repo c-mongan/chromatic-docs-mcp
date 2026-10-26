@@ -1,0 +1,35 @@
+{
+  "name": "chromatic-storybook-docs-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test dist/test/*.test.js",
+    "refresh": "node dist/src/cli.js refresh",
+    "status": "node dist/src/cli.js status",
+    "eval": "node dist/src/evaluate.js",
+    "smoke": "node dist/src/smoke.js",
+    "check:updates": "npm test && npm run lint && npm run refresh && npm run eval && npm run smoke",
+    "dashboard": "node dist/src/cli.js dashboard",
+    "start": "node dist/src/server.js",
+    "format": "prettier --write 'src/**/*.ts' 'test/**/*.ts' '*.json'",
+    "lint": "prettier --check 'src/**/*.ts' 'test/**/*.ts' '*.json'"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "cheerio": "^1.1.2",
+    "turndown": "^7.2.1",
+    "turndown-plugin-gfm": "^1.0.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/turndown": "^5.0.5",
+    "prettier": "^3.6.2",
+    "typescript": "~6.0.3"
+  }
+}
