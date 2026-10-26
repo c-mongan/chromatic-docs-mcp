@@ -220,6 +220,109 @@ test("documents without Markdown headings remain searchable and fully readable",
   );
 });
 
+test("catalogue pagination discovers every document and detects a changed snapshot", () => {
+  const data = corpus([
+    page("chromatic:z", "# Last\n\nLast page."),
+    page("chromatic:a", "# First\n\nFirst page."),
+    { ...page("storybook:m", "# Middle\n\nMiddle page."), source: "storybook" },
+  ]);
+  const index = new SearchIndex(data);
+  const first = index.list(undefined, 0, 2);
+  assert.deepEqual(
+    first.documents.map((document) => document.id),
+    ["chromatic:a", "chromatic:z"],
+  );
+  assert.equal(first.nextOffset, 2);
+  assert.equal(first.total, 3);
+  assert.ok(first.documents.every((document) => !("text" in document)));
+  const last = index.list(undefined, first.nextOffset!, 2, first.revision);
+  assert.deepEqual(
+    last.documents.map((document) => document.id),
+    ["storybook:m"],
+  );
+  assert.equal(last.nextOffset, null);
+  assert.deepEqual(
+    index.list("storybook").documents.map((document) => document.id),
+    ["storybook:m"],
+  );
+  assert.deepEqual(index.list(undefined, 3).documents, []);
+  assert.throws(() => index.list(undefined, 4), /offset/);
+  const changed = new SearchIndex({
+    ...data,
+    pages: data.pages.map((document) => ({ ...document, sha256: "changed" })),
+  });
+  assert.throws(() => changed.list(undefined, 2, 2, first.revision), /changed/);
+  assert.throws(
+    () => changed.read("chromatic:a", 1, 200, undefined, first.revision),
+    /changed/,
+  );
+});
+
+test("byte-bounded catalogue pages never hide entries behind client truncation", () => {
+  const data = corpus(
+    Array.from({ length: 75 }, (_, number) =>
+      page(
+        `chromatic:guide-${number}`,
+        "# Guide\n\nBody.",
+        "Long title " + "x".repeat(100),
+      ),
+    ),
+  );
+  data.reports.push({
+    source: "chromatic",
+    version: "live",
+    discovered: 75,
+    refreshed: 0,
+    failed: Array.from({ length: 300 }, (_, number) => ({
+      url: `https://www.chromatic.com/docs/unavailable-${number}`,
+      error: "Upstream request failed; last-good page retained.",
+    })),
+    discoveryErrors: [],
+    startedAt: new Date().toISOString(),
+    finishedAt: new Date().toISOString(),
+  });
+  const index = new SearchIndex(data);
+  const ids: string[] = [];
+  let offset = 0;
+  do {
+    const result = index.list(undefined, offset, 100);
+    assert.equal(result.coverage.sources[0]?.complete, false);
+    assert.ok(Buffer.byteLength(JSON.stringify(result)) <= 16_000);
+    assert.ok(result.documents.length < 75);
+    ids.push(...result.documents.map((document) => document.id));
+    if (result.nextOffset === null) break;
+    assert.ok(result.nextOffset > offset);
+    offset = result.nextOffset;
+  } while (offset < 75);
+  assert.equal(ids.length, 75);
+  assert.equal(new Set(ids).size, 75);
+});
+
+test("byte-bounded document pagination preserves Unicode, escaped text and final newlines", () => {
+  const text =
+    "# Guide\n\n" +
+    Array.from(
+      { length: 200 },
+      (_, number) => `${number}: "quoted" \\escaped ${"é字".repeat(90)}`,
+    ).join("\n") +
+    "\n";
+  const index = new SearchIndex(corpus([page("chromatic:large", text)]));
+  const parts: string[] = [];
+  let startLine = 1;
+  let calls = 0;
+  do {
+    const result = index.read("chromatic:large", startLine, 200);
+    calls++;
+    assert.ok(Buffer.byteLength(JSON.stringify(result)) <= 16_000);
+    parts.push(result.text);
+    if (result.nextLine === null) break;
+    assert.ok(result.nextLine > startLine);
+    startLine = result.nextLine;
+  } while (startLine <= text.split("\n").length);
+  assert.ok(calls > 2);
+  assert.equal(parts.join("\n"), text);
+});
+
 test("refresh covers sitemap-only pages, preserves last-good failed pages and exposes errors", async () => {
   const cache = await mkdtemp(join(tmpdir(), "docs-mcp-test-"));
   try {

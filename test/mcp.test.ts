@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -25,6 +26,17 @@ test("real stdio MCP handshake, tool calls, validation, errors and diagnostics",
         sha256: "fixture",
         text: "# Configuration reference\n\nonlyChanged enables TurboSnap.\n\n```js\nconst onlyChanged = true;\n```",
       },
+      {
+        id: "storybook:args",
+        source: "storybook",
+        title: "Args",
+        url: "https://storybook.js.org/docs/args",
+        fetchedFrom: "https://storybook.js.org/docs/args.md",
+        version: "fixture",
+        fetchedAt: new Date().toISOString(),
+        sha256: "fixture",
+        text: "# Args\n\nComponent inputs.",
+      },
     ],
   };
   await atomicJson(join(cache, "corpus.json"), fixture);
@@ -44,10 +56,29 @@ test("real stdio MCP handshake, tool calls, validation, errors and diagnostics",
     const tools = await client.listTools();
     assert.deepEqual(tools.tools.map((tool) => tool.name).sort(), [
       "docs_status",
+      "list_docs",
       "read_doc",
       "refresh_docs",
       "search_docs",
     ]);
+    const listed = await client.callTool({
+      name: "list_docs",
+      arguments: { limit: 1 },
+    });
+    assert.ok(Array.isArray(listed.content));
+    const catalogue = JSON.parse(listed.content[0].text);
+    assert.equal(catalogue.total, 2);
+    assert.equal(catalogue.nextOffset, 1);
+    assert.equal(catalogue.documents[0].id, "chromatic:configure");
+    assert.equal(catalogue.documents[0].text, undefined);
+    const finalPage = await client.callTool({
+      name: "list_docs",
+      arguments: { offset: 1, limit: 1, revision: catalogue.revision },
+    });
+    assert.ok(Array.isArray(finalPage.content));
+    const finalCatalogue = JSON.parse(finalPage.content[0].text);
+    assert.equal(finalCatalogue.nextOffset, null);
+    assert.equal(finalCatalogue.documents[0].id, "storybook:args");
     assert.equal(
       tools.tools.find((tool) => tool.name === "search_docs")?.annotations
         ?.readOnlyHint,
@@ -70,6 +101,7 @@ test("real stdio MCP handshake, tool calls, validation, errors and diagnostics",
         id: "chromatic:configure",
         sectionId: "configuration-reference",
         lineCount: 2,
+        revision: catalogue.revision,
       },
     });
     assert.equal(section.isError, undefined);
@@ -104,6 +136,9 @@ test("real stdio MCP handshake, tool calls, validation, errors and diagnostics",
     assert.doesNotMatch(stderr, /"query"/);
     // Clients must notice external refreshes without restarting the MCP process.
     fixture.pages[0]!.text += "\nUpdated external cache.";
+    fixture.pages[0]!.sha256 = createHash("sha256")
+      .update(fixture.pages[0]!.text)
+      .digest("hex");
     fixture.reports = [
       {
         source: "chromatic",
@@ -122,6 +157,12 @@ test("real stdio MCP handshake, tool calls, validation, errors and diagnostics",
       arguments: { id: "chromatic:configure" },
     });
     assert.match(JSON.stringify(updated), /Updated external cache/);
+    const staleSnapshot = await client.callTool({
+      name: "read_doc",
+      arguments: { id: "chromatic:configure", revision: catalogue.revision },
+    });
+    assert.equal(staleSnapshot.isError, true);
+    assert.match(JSON.stringify(staleSnapshot), /changed during pagination/);
   } finally {
     await client.close();
     await rm(cache, { recursive: true });
