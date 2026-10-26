@@ -8,6 +8,7 @@ import { join } from "node:path";
 const client = new Client({ name: "docs-live-smoke", version: "1.0" });
 const transport = new StdioClientTransport({
   command: process.execPath,
+  env: { DOCS_MCP_CACHE: CACHE },
   args: [fileURLToPath(new URL("./server.js", import.meta.url))],
   stderr: "inherit",
 });

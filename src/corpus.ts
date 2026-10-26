@@ -1,10 +1,10 @@
 import { load } from "cheerio";
 import TurndownService from "turndown";
 import { gfm } from "turndown-plugin-gfm";
+import { lock } from "proper-lockfile";
 import { createHash, randomUUID } from "node:crypto";
 import {
   mkdir,
-  open,
   readFile,
   rename,
   rm,
@@ -147,17 +147,25 @@ export async function event(
     count?: number;
   },
 ): Promise<void> {
-  await mkdir(cache, { recursive: true });
-  const path = join(cache, "events.jsonl");
-  try {
-    if ((await stat(path)).size > 1_000_000)
-      await rename(path, `${path}.previous`);
-  } catch (error) {
-    if (!(error instanceof Error && "code" in error && error.code === "ENOENT"))
-      throw error;
-  }
   const entry = { at: new Date().toISOString(), ...data };
-  await appendFile(path, JSON.stringify(entry) + "\n", { mode: 0o600 });
+  try {
+    await mkdir(cache, { recursive: true });
+    const path = join(cache, "events.jsonl");
+    try {
+      if ((await stat(path)).size > 1_000_000)
+        await rename(path, `${path}.previous`);
+    } catch (error) {
+      if (!(
+        error instanceof Error &&
+        "code" in error &&
+        error.code === "ENOENT"
+      ))
+        throw error;
+    }
+    await appendFile(path, JSON.stringify(entry) + "\n", { mode: 0o600 });
+  } catch (error) {
+    console.error(`Event log write failed: ${errorMessage(error)}`);
+  }
   process.stderr.write(JSON.stringify(entry) + "\n");
 }
 
@@ -279,7 +287,14 @@ export async function refresh(
 ): Promise<Corpus> {
   await mkdir(cache, { recursive: true });
   const lockPath = join(cache, "refresh.lock");
-  const lock = await open(lockPath, "wx").catch((error: unknown) => {
+  // The heartbeat keeps active refreshes locked; expired locks recover after a crash.
+  // Existing legacy lock files fail closed: stop old writers before removing them.
+  const release = await lock(cache, {
+    lockfilePath: lockPath,
+    stale: 10_000,
+    update: 2_000,
+    retries: 0,
+  }).catch((error: unknown) => {
     throw new Error(
       `Refresh lock unavailable (${lockPath}): ${errorMessage(error)}`,
     );
@@ -405,8 +420,7 @@ export async function refresh(
     });
     return corpus;
   } finally {
-    await lock.close();
-    await rm(lockPath);
+    await release();
   }
 }
 
