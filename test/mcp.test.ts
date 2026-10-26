@@ -64,6 +64,27 @@ test("real stdio MCP handshake, tool calls, validation, errors and diagnostics",
       arguments: { id: "chromatic:configure" },
     });
     assert.match(JSON.stringify(read), /const onlyChanged/);
+    const section = await client.callTool({
+      name: "read_doc",
+      arguments: {
+        id: "chromatic:configure",
+        sectionId: "configuration-reference",
+        lineCount: 2,
+      },
+    });
+    assert.equal(section.isError, undefined);
+    assert.ok(Array.isArray(section.content));
+    const sectionContent = section.content[0];
+    assert.equal(sectionContent?.type, "text");
+    assert.equal(typeof sectionContent?.text, "string");
+    const sectionData = JSON.parse(sectionContent.text);
+    assert.equal(sectionData.section.id, "configuration-reference");
+    assert.ok(Array.isArray(sectionData.sections));
+    const wrongSection = await client.callTool({
+      name: "read_doc",
+      arguments: { id: "chromatic:configure", sectionId: "missing" },
+    });
+    assert.equal(wrongSection.isError, true);
     const missing = await client.callTool({
       name: "read_doc",
       arguments: { id: "missing" },

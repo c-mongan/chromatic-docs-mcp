@@ -112,6 +112,114 @@ test("ranked retrieval finds identifiers and returns cited paginated source", ()
   assert.throws(() => index.read("chromatic:configure", 99));
 });
 
+test("section search skips version boilerplate and exposes exact heading-aware source ranges", () => {
+  const text = [
+    "> **Version 10.6** — React / TypeScript",
+    "> Version boilerplate should not be indexed.",
+    "# Configuration[](#configuration)",
+    "",
+    "## Deployment[](#deployment)",
+    "General setup.",
+    "",
+    "### Exit zero[](#exitzero)",
+    "exitZeroOnChanges exits successfully without accepting changes.",
+    "",
+    "### Acceptance",
+    "autoAcceptChanges accepts changes automatically.",
+  ].join("\n");
+  const index = new SearchIndex(corpus([page("chromatic:configure", text)]));
+  const found = index.search("exitZeroOnChanges accepting changes")[0]!;
+  assert.equal(found.sectionId, "exitzero");
+  assert.equal(found.heading, "Exit zero");
+  assert.deepEqual(found.headingPath, [
+    "Configuration",
+    "Deployment",
+    "Exit zero",
+  ]);
+  assert.match(found.excerpt, /exitZeroOnChanges/);
+  assert.doesNotMatch(found.excerpt, /Version boilerplate|autoAcceptChanges/);
+  assert.equal(
+    found.excerpt,
+    text
+      .split("\n")
+      .slice(found.startLine - 1, found.endLine)
+      .join("\n"),
+  );
+  const section = index.read(found.id, undefined, 200, found.sectionId);
+  assert.equal(section.startLine, 8);
+  assert.equal(section.nextLine, null);
+  assert.doesNotMatch(section.text, /autoAcceptChanges/);
+  const parent = index.read(found.id, undefined, 200, "deployment");
+  assert.match(parent.text, /autoAcceptChanges/);
+  assert.equal(index.read(found.id).sections.length, 4);
+});
+
+test("section directories ignore fenced example headings and disambiguate duplicate names", () => {
+  const index = new SearchIndex(
+    corpus([
+      page(
+        "chromatic:configure",
+        [
+          "# Guide",
+          "## Example",
+          "```md",
+          "# Not a section",
+          "~~~",
+          "```js",
+          "# Still not a section",
+          "```",
+          "Content.",
+          "## Example",
+          "Second content.",
+          "### Details",
+          "Last detail.",
+          "## example-2",
+          "Explicitly suffixed heading.",
+        ].join("\n"),
+      ),
+    ]),
+  );
+  const directory = index.read("chromatic:configure").sections;
+  assert.deepEqual(
+    directory.map((item) => item.id),
+    ["guide", "example", "example-2", "details", "example-2-2"],
+  );
+  assert.throws(
+    () => index.read("chromatic:configure", undefined, 200, "Example"),
+    /ambiguous/,
+  );
+  assert.throws(
+    () => index.read("chromatic:configure", undefined, 200, "missing"),
+    /missing/,
+  );
+  const first = index.read("chromatic:configure", undefined, 2, "example-2");
+  assert.equal(first.nextLine, 12);
+  const second = index.read(
+    "chromatic:configure",
+    first.nextLine!,
+    200,
+    "example-2",
+  );
+  assert.match(second.text, /Last detail/);
+  assert.equal(second.nextLine, null);
+  assert.throws(
+    () => index.read("chromatic:configure", 1, 200, "example-2"),
+    /startLine/,
+  );
+});
+
+test("documents without Markdown headings remain searchable and fully readable", () => {
+  const text =
+    "A plain-text guide to environmentFingerprint and snapshot stability.";
+  const index = new SearchIndex(corpus([page("chromatic:plain", text)]));
+  const found = index.search("environmentFingerprint")[0]!;
+  assert.equal(found.id, "chromatic:plain");
+  assert.equal(
+    index.read(found.id, undefined, 200, found.sectionId).text,
+    text,
+  );
+});
+
 test("refresh covers sitemap-only pages, preserves last-good failed pages and exposes errors", async () => {
   const cache = await mkdtemp(join(tmpdir(), "docs-mcp-test-"));
   try {

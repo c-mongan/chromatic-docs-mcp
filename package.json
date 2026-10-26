@@ -12,6 +12,7 @@
     "refresh": "node dist/src/cli.js refresh",
     "status": "node dist/src/cli.js status",
     "eval": "node dist/src/evaluate.js",
+    "eval:answers": "node dist/src/evaluate-answers.js",
     "smoke": "node dist/src/smoke.js",
     "check:updates": "npm test && npm run lint && npm run refresh && npm run eval && npm run smoke",
     "dashboard": "node dist/src/cli.js dashboard",

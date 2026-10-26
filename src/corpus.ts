@@ -461,40 +461,147 @@ export function tokens(text: string): string[] {
 
 type Chunk = {
   page: Page;
+  section: Section;
   startLine: number;
   endLine: number;
   text: string;
   counts: Map<string, number>;
   length: number;
 };
+
+type Section = {
+  id: string;
+  title: string;
+  level: number;
+  path: string[];
+  startLine: number;
+  endLine: number;
+  bodyEndLine: number;
+};
+
+type Fence = { marker: string; length: number };
+
+function nextFence(line: string, current?: Fence): Fence | undefined {
+  const delimiter = line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
+  if (!delimiter) return current;
+  const marker = delimiter[1]![0]!;
+  if (!current) return { marker, length: delimiter[1]!.length };
+  return marker === current.marker &&
+    delimiter[1]!.length >= current.length &&
+    !delimiter[2]!.trim()
+    ? undefined
+    : current;
+}
+
+function cleanHeading(value: string): string {
+  return value
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/[`*_]/g, "")
+    .trim();
+}
+
+function sections(page: Page): Section[] {
+  const lines = page.text.split("\n");
+  const found: Section[] = [];
+  const ids = new Set<string>();
+  let fence: Fence | undefined;
+  for (const [index, line] of lines.entries()) {
+    const previousFence = fence;
+    fence = nextFence(line, fence);
+    if (previousFence || fence) continue;
+    const heading = line.match(/^ {0,3}(#{1,6})\s+(.+?)(?:\s+#+)?\s*$/);
+    if (!heading) continue;
+    const level = heading[1]!.length;
+    const title = cleanHeading(heading[2]!);
+    if (!title) continue;
+    const explicit = heading[2]!.match(/\[\]\(#([^)]+)\)/)?.[1];
+    const slug =
+      (explicit ??
+        title
+          .toLowerCase()
+          .replace(/[^\p{L}\p{N}]+/gu, "-")
+          .replace(/^-|-$/g, "")) ||
+      "section";
+    let id = slug;
+    let suffix = 2;
+    while (ids.has(id)) id = `${slug}-${suffix++}`;
+    ids.add(id);
+    for (const previous of found) {
+      if (previous.level >= level && previous.endLine === lines.length)
+        previous.endLine = index;
+    }
+    const parent = found.findLast(
+      (previous) => previous.level < level && previous.endLine === lines.length,
+    );
+    found.push({
+      id,
+      title,
+      level,
+      path: [...(parent?.path ?? []), title],
+      startLine: index + 1,
+      endLine: lines.length,
+      bodyEndLine: lines.length,
+    });
+    const previous = found.at(-2);
+    if (previous) previous.bodyEndLine = index;
+  }
+  if (!found.length) {
+    const title = cleanHeading(page.title);
+    found.push({
+      id: "document",
+      title,
+      level: 0,
+      path: [title],
+      startLine: 1,
+      endLine: lines.length,
+      bodyEndLine: lines.length,
+    });
+  }
+  return found;
+}
+
 export class SearchIndex {
   private chunks: Chunk[] = [];
   private frequencies = new Map<string, number>();
+  private pageSections = new Map<string, Section[]>();
   private averageLength = 1;
   constructor(readonly corpus: Corpus) {
     for (const page of corpus.pages) {
       const lines = page.text.split("\n");
-      let start = 0;
-      while (start < lines.length) {
-        let end = start;
-        let size = 0;
-        while (end < lines.length && size < 2400)
-          size += lines[end++]!.length + 1;
-        const text = lines.slice(start, end).join("\n");
-        const words = tokens(`${page.title}\n${text}`);
-        const counts = new Map<string, number>();
-        for (const word of words) counts.set(word, (counts.get(word) ?? 0) + 1);
-        for (const word of counts.keys())
-          this.frequencies.set(word, (this.frequencies.get(word) ?? 0) + 1);
-        this.chunks.push({
-          page,
-          startLine: start + 1,
-          endLine: end,
-          text,
-          counts,
-          length: words.length,
-        });
-        start = end;
+      const headings = sections(page);
+      this.pageSections.set(page.id, headings);
+      for (const section of headings) {
+        let start = section.startLine - 1;
+        while (start < section.bodyEndLine) {
+          let end = start;
+          let size = 0;
+          let fence: Fence | undefined;
+          while (end < section.bodyEndLine) {
+            const line = lines[end++]!;
+            size += line.length + 1;
+            fence = nextFence(line, fence);
+            if (size >= 2400 && !fence && !line.trim()) break;
+          }
+          const text = lines.slice(start, end).join("\n");
+          const words = tokens(
+            `${page.title}\n${section.path.join(" ")}\n${text}`,
+          );
+          const counts = new Map<string, number>();
+          for (const word of words)
+            counts.set(word, (counts.get(word) ?? 0) + 1);
+          for (const word of counts.keys())
+            this.frequencies.set(word, (this.frequencies.get(word) ?? 0) + 1);
+          this.chunks.push({
+            page,
+            section,
+            startLine: start + 1,
+            endLine: end,
+            text,
+            counts,
+            length: words.length,
+          });
+          start = end;
+        }
       }
     }
     this.averageLength =
@@ -508,16 +615,21 @@ export class SearchIndex {
     for (const chunk of this.chunks) {
       if (source && chunk.page.source !== source) continue;
       let score = 0;
+      let matchedTerms = 0;
       for (const word of words) {
         const tf = chunk.counts.get(word) ?? 0;
         if (!tf) continue;
+        matchedTerms++;
         const df = this.frequencies.get(word)!;
         const idf = Math.log(1 + (this.chunks.length - df + 0.5) / (df + 0.5));
         score +=
           (idf * (tf * 2.2)) /
           (tf + 1.2 * (0.25 + (0.75 * chunk.length) / this.averageLength));
         if (tokens(chunk.page.title).includes(word)) score += idf * 1.5;
+        if (tokens(chunk.section.path.join(" ")).includes(word))
+          score += idf * 0.5;
       }
+      score *= 0.5 + matchedTerms / (words.length || 1);
       if (score > (best.get(chunk.page.id)?.score ?? 0))
         best.set(chunk.page.id, { chunk, score });
     }
@@ -525,47 +637,77 @@ export class SearchIndex {
       .sort((a, b) => b.score - a.score)
       .slice(0, limit)
       .map(({ chunk, score }) => {
-        const lower = chunk.text.toLowerCase();
-        const matches = words
-          .map((word) => lower.indexOf(word))
-          .filter((index) => index >= 0);
-        const offset = Math.max(
-          0,
-          (matches.length ? Math.min(...matches) : 0) - 100,
-        );
+        const lines = chunk.text.split("\n");
+        const weights = lines.map((line) => {
+          const terms = new Set(tokens(line));
+          return words.reduce(
+            (sum, word) => sum + (terms.has(word) ? 1 : 0),
+            0,
+          );
+        });
+        const peak = weights.indexOf(Math.max(...weights));
+        const first = Math.max(0, peak - 2);
+        const last = Math.min(lines.length, first + 12);
         return {
           id: chunk.page.id,
-          title: chunk.page.title,
+          title: cleanHeading(chunk.page.title),
+          sectionId: chunk.section.id,
+          heading: chunk.section.title,
+          headingPath: chunk.section.path,
           url: chunk.page.url,
           source: chunk.page.source,
           version: chunk.page.version,
           fetchedAt: chunk.page.fetchedAt,
-          startLine: chunk.startLine,
-          endLine: chunk.endLine,
+          startLine: chunk.startLine + first,
+          endLine: chunk.startLine + last - 1,
           score: Math.round(score * 100) / 100,
-          excerpt: chunk.text.slice(offset, offset + 900),
+          matchedTerms: words.filter((word) => chunk.counts.has(word)),
+          excerpt: lines.slice(first, last).join("\n"),
         };
       });
   }
 
-  read(id: string, startLine = 1, lineCount = 160) {
+  read(id: string, startLine?: number, lineCount = 160, sectionId?: string) {
     const page = this.corpus.pages.find((item) => item.id === id);
     if (!page)
       throw new Error(
         `Unknown document id: ${id}. Use search_docs to find a cached document.`,
       );
     const lines = page.text.split("\n");
-    if (startLine > lines.length)
-      throw new Error(`startLine exceeds document length (${lines.length})`);
-    const endLine = Math.min(lines.length, startLine - 1 + lineCount);
+    const headings = this.pageSections.get(id)!;
+    let matches = headings.filter((item) => item.id === sectionId);
+    if (sectionId && !matches.length)
+      matches = headings.filter((item) => item.title === sectionId);
+    if (sectionId && matches.length !== 1) {
+      throw new Error(
+        `Section "${sectionId}" is missing or ambiguous. Read the document's sections list and use its exact sectionId.`,
+      );
+    }
+    const section = matches[0];
+    const first = startLine ?? section?.startLine ?? 1;
+    if (
+      first < (section?.startLine ?? 1) ||
+      first > (section?.endLine ?? lines.length)
+    )
+      throw new Error(
+        `startLine must be within the ${section ? "section" : "document"} line range (${section?.startLine ?? 1}-${section?.endLine ?? lines.length})`,
+      );
+    const endLine = Math.min(
+      section?.endLine ?? lines.length,
+      first - 1 + lineCount,
+    );
     const { text: _, ...metadata } = page;
     return {
       ...metadata,
-      startLine,
+      title: cleanHeading(page.title),
+      section: section ?? null,
+      sections: headings.map(({ bodyEndLine: _, ...heading }) => heading),
+      startLine: first,
       endLine,
       totalLines: lines.length,
-      nextLine: endLine < lines.length ? endLine + 1 : null,
-      text: lines.slice(startLine - 1, endLine).join("\n"),
+      nextLine:
+        endLine < (section?.endLine ?? lines.length) ? endLine + 1 : null,
+      text: lines.slice(first - 1, endLine).join("\n"),
     };
   }
 }
