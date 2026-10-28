@@ -1,0 +1,666 @@
+[
+  {
+    "id": "development-01",
+    "split": "development",
+    "question": "Why did my unchanged components all get tested again?",
+    "expectedDocuments": [
+      "chromatic:turbosnap/troubleshooting",
+      "chromatic:turbosnap"
+    ],
+    "rubric": "Explain dependency tracing and investigate the reported reason for a full build; do not assert a private cause.",
+    "critical": false
+  },
+  {
+    "id": "development-02",
+    "split": "development",
+    "question": "How do I set up TurboSnap with onlyChanged?",
+    "expectedDocuments": [
+      "chromatic:turbosnap/setup",
+      "chromatic:configure"
+    ],
+    "rubric": "Explain onlyChanged and setup prerequisites.",
+    "critical": false
+  },
+  {
+    "id": "development-03",
+    "split": "development",
+    "question": "What are externals and untraced used for?",
+    "expectedDocuments": [
+      "chromatic:turbosnap/setup",
+      "chromatic:configure"
+    ],
+    "rubric": "Distinguish external dependencies that affect snapshots from exclusions in tracing.",
+    "critical": false
+  },
+  {
+    "id": "development-04",
+    "split": "development",
+    "question": "Which directory is TurboSnap baseDir relative to?",
+    "expectedDocuments": [
+      "chromatic:turbosnap/config-paths",
+      "chromatic:configure"
+    ],
+    "rubric": "Use the documented path base; do not guess from the option name.",
+    "critical": false
+  },
+  {
+    "id": "development-05",
+    "split": "development",
+    "question": "How can I inspect the dependency graph with the trace utility?",
+    "expectedDocuments": [
+      "chromatic:turbosnap/trace-utility",
+      "chromatic:turbosnap/dependency-tracing"
+    ],
+    "rubric": "Explain trace inspection using the documented command.",
+    "critical": false
+  },
+  {
+    "id": "development-06",
+    "split": "development",
+    "question": "Our visual checks passed in CI but the pull request still needs review. Why?",
+    "expectedDocuments": [
+      "chromatic:mandatory-pr-checks",
+      "chromatic:ci",
+      "chromatic:configure"
+    ],
+    "rubric": "Distinguish CLI success, UI Tests and UI Review. Do not claim that CI success accepts changes.",
+    "critical": true
+  },
+  {
+    "id": "development-07",
+    "split": "development",
+    "question": "Does exitZeroOnChanges accept visual changes?",
+    "expectedDocuments": [
+      "chromatic:configure",
+      "chromatic:cli",
+      "chromatic:ci"
+    ],
+    "rubric": "No; it controls the exit code, not acceptance.",
+    "critical": true
+  },
+  {
+    "id": "development-08",
+    "split": "development",
+    "question": "What does autoAcceptChanges do?",
+    "expectedDocuments": [
+      "chromatic:configure",
+      "chromatic:cli"
+    ],
+    "rubric": "It accepts changes automatically when enabled for the build or matching branch.",
+    "critical": true
+  },
+  {
+    "id": "development-09",
+    "split": "development",
+    "question": "How should I configure Chromatic in GitHub Actions?",
+    "expectedDocuments": [
+      "chromatic:github-actions"
+    ],
+    "rubric": "Use documented action/setup, project-token secret, and relevant Git history settings.",
+    "critical": false
+  },
+  {
+    "id": "development-10",
+    "split": "development",
+    "question": "How do I require UI review before merging a pull request?",
+    "expectedDocuments": [
+      "chromatic:mandatory-pr-checks",
+      "chromatic:review"
+    ],
+    "rubric": "Describe required checks and review independently of the CI job exit code.",
+    "critical": false
+  },
+  {
+    "id": "development-11",
+    "split": "development",
+    "question": "How does Chromatic select branching baselines?",
+    "expectedDocuments": [
+      "chromatic:branching-and-baselines"
+    ],
+    "rubric": "Explain ancestor/accepted-baseline selection and state that actual project selection needs build evidence.",
+    "critical": true
+  },
+  {
+    "id": "development-12",
+    "split": "development",
+    "question": "What happens to baselines after merging branches?",
+    "expectedDocuments": [
+      "chromatic:branching-and-baselines"
+    ],
+    "rubric": "Explain documented merge behavior without inventing project results.",
+    "critical": false
+  },
+  {
+    "id": "development-13",
+    "split": "development",
+    "question": "How do I stabilize flaky visual snapshots?",
+    "expectedDocuments": [
+      "chromatic:unstable-tests",
+      "chromatic:resource-loading"
+    ],
+    "rubric": "Investigate nondeterministic content and loading before blanket threshold/delay changes.",
+    "critical": false
+  },
+  {
+    "id": "development-14",
+    "split": "development",
+    "question": "How does Chromatic handle animations?",
+    "expectedDocuments": [
+      "chromatic:animations"
+    ],
+    "rubric": "Explain documented animation capture behavior and relevant options.",
+    "critical": false
+  },
+  {
+    "id": "development-15",
+    "split": "development",
+    "question": "Fonts are missing in screenshots. What should I check?",
+    "expectedDocuments": [
+      "chromatic:font-loading",
+      "chromatic:resource-loading"
+    ],
+    "rubric": "Check font loading and asset availability with relevant evidence.",
+    "critical": false
+  },
+  {
+    "id": "development-16",
+    "split": "development",
+    "question": "What does the delay parameter change?",
+    "expectedDocuments": [
+      "chromatic:delay",
+      "chromatic:configure",
+      "chromatic:params"
+    ],
+    "rubric": "Explain capture delay and avoid presenting it as a universal fix.",
+    "critical": false
+  },
+  {
+    "id": "development-17",
+    "split": "development",
+    "question": "How do modes combine themes and viewports?",
+    "expectedDocuments": [
+      "chromatic:modes",
+      "chromatic:themes",
+      "chromatic:modes/viewports"
+    ],
+    "rubric": "Describe mode configuration and explicit combinations.",
+    "critical": false
+  },
+  {
+    "id": "development-18",
+    "split": "development",
+    "question": "How can I test responsive viewport sizes?",
+    "expectedDocuments": [
+      "chromatic:modes/viewports",
+      "chromatic:modes",
+      "chromatic:viewports"
+    ],
+    "rubric": "Use current modes guidance and distinguish legacy configuration when relevant.",
+    "critical": false
+  },
+  {
+    "id": "development-19",
+    "split": "development",
+    "question": "How do I capture dark and light themes?",
+    "expectedDocuments": [
+      "chromatic:themes",
+      "chromatic:modes"
+    ],
+    "rubric": "Describe theme globals or decorators and modes.",
+    "critical": false
+  },
+  {
+    "id": "development-20",
+    "split": "development",
+    "question": "How can I debug interaction tests that pass locally?",
+    "expectedDocuments": [
+      "chromatic:interactions/debug",
+      "chromatic:interactions"
+    ],
+    "rubric": "Inspect the failing step, asynchronous actions, data and environment; do not diagnose without evidence.",
+    "critical": false
+  },
+  {
+    "id": "development-21",
+    "split": "development",
+    "question": "How do play functions simulate user interactions?",
+    "expectedDocuments": [
+      "storybook:writing-stories/play-function",
+      "storybook:writing-tests/interaction-testing",
+      "chromatic:interactions"
+    ],
+    "rubric": "Explain play functions and awaited interactions with source-compatible examples.",
+    "critical": false
+  },
+  {
+    "id": "development-22",
+    "split": "development",
+    "question": "How do I test a Shadow DOM interaction?",
+    "expectedDocuments": [
+      "chromatic:interactions/shadow-dom",
+      "storybook:writing-tests/interaction-testing"
+    ],
+    "rubric": "Use documented Shadow DOM queries and test setup.",
+    "critical": false
+  },
+  {
+    "id": "development-23",
+    "split": "development",
+    "question": "How do I configure accessibility tests?",
+    "expectedDocuments": [
+      "chromatic:accessibility/configure",
+      "chromatic:accessibility",
+      "storybook:writing-tests/accessibility-testing"
+    ],
+    "rubric": "Describe setup and scope; automated tests do not prove full compliance.",
+    "critical": false
+  },
+  {
+    "id": "development-24",
+    "split": "development",
+    "question": "Can axe tests prove full WCAG compliance?",
+    "expectedDocuments": [
+      "storybook:writing-tests/accessibility-testing",
+      "chromatic:accessibility"
+    ],
+    "rubric": "No; automated checks have limits and manual testing remains necessary.",
+    "critical": false
+  },
+  {
+    "id": "development-25",
+    "split": "development",
+    "question": "How do I take targeted snapshots in Playwright?",
+    "expectedDocuments": [
+      "chromatic:playwright/targeted-snapshots",
+      "chromatic:playwright"
+    ],
+    "rubric": "Use the documented capture API and integration.",
+    "critical": false
+  },
+  {
+    "id": "development-26",
+    "split": "development",
+    "question": "How do I configure Playwright visual testing?",
+    "expectedDocuments": [
+      "chromatic:playwright/configure",
+      "chromatic:playwright"
+    ],
+    "rubric": "Use the official Playwright integration.",
+    "critical": false
+  },
+  {
+    "id": "development-27",
+    "split": "development",
+    "question": "How do I take targeted snapshots in Cypress?",
+    "expectedDocuments": [
+      "chromatic:cypress/targeted-snapshots",
+      "chromatic:cypress"
+    ],
+    "rubric": "Use the documented Cypress capture command.",
+    "critical": false
+  },
+  {
+    "id": "development-28",
+    "split": "development",
+    "question": "How do I configure Cypress visual testing?",
+    "expectedDocuments": [
+      "chromatic:cypress/configure",
+      "chromatic:cypress"
+    ],
+    "rubric": "Use the official Cypress integration.",
+    "critical": false
+  },
+  {
+    "id": "development-29",
+    "split": "development",
+    "question": "Does a published Storybook MCP include local development and testing tools?",
+    "expectedDocuments": [
+      "chromatic:mcp",
+      "storybook:ai/mcp/overview",
+      "storybook:ai/mcp/api"
+    ],
+    "rubric": "Distinguish published documentation tools from local development/testing tools.",
+    "critical": false
+  },
+  {
+    "id": "development-30",
+    "split": "development",
+    "question": "How do I publish a Storybook MCP server?",
+    "expectedDocuments": [
+      "chromatic:mcp"
+    ],
+    "rubric": "Explain the documented publication setup and its scope.",
+    "critical": false
+  },
+  {
+    "id": "development-31",
+    "split": "development",
+    "question": "How do I make my first Chromatic build?",
+    "expectedDocuments": [
+      "chromatic:quickstart",
+      "chromatic:cli"
+    ],
+    "rubric": "Build Storybook and follow the documented setup; keep the token secret.",
+    "critical": false
+  },
+  {
+    "id": "development-32",
+    "split": "development",
+    "question": "At what levels can Storybook args be defined?",
+    "expectedDocuments": [
+      "storybook:writing-stories/args"
+    ],
+    "rubric": "Story, component and global; changes update the rendered component.",
+    "critical": false
+  },
+  {
+    "id": "development-33",
+    "split": "development",
+    "question": "How do Storybook decorators wrap stories?",
+    "expectedDocuments": [
+      "storybook:writing-stories/decorators"
+    ],
+    "rubric": "Explain decorators and context at supported scopes.",
+    "critical": false
+  },
+  {
+    "id": "development-34",
+    "split": "development",
+    "question": "How do I enable autodocs with tags?",
+    "expectedDocuments": [
+      "storybook:writing-docs/autodocs"
+    ],
+    "rubric": "Explain autodocs tags and applicable configuration.",
+    "critical": false
+  },
+  {
+    "id": "development-35",
+    "split": "development",
+    "question": "How do I mock network requests with MSW?",
+    "expectedDocuments": [
+      "storybook:writing-stories/mocking-data-and-modules/mocking-network-requests",
+      "chromatic:mock-network-requests"
+    ],
+    "rubric": "Describe the documented MSW setup and handlers.",
+    "critical": false
+  },
+  {
+    "id": "development-36",
+    "split": "development",
+    "question": "How do I provide Angular application-wide providers?",
+    "expectedDocuments": [
+      "storybook:get-started/frameworks/angular",
+      "storybook:get-started/frameworks/angular-vite"
+    ],
+    "rubric": "Use applicationConfig and appropriate providers for the selected Angular framework.",
+    "critical": false,
+    "context": {
+      "renderer": "angular",
+      "language": "ts"
+    }
+  },
+  {
+    "id": "development-37",
+    "split": "development",
+    "question": "Show Vue TypeScript args examples.",
+    "expectedDocuments": [
+      "storybook:writing-stories/args",
+      "storybook:writing-stories",
+      "storybook:writing-stories/typescript"
+    ],
+    "rubric": "Use Vue/TypeScript sources, not React JSX.",
+    "critical": false,
+    "context": {
+      "renderer": "vue",
+      "language": "ts"
+    }
+  },
+  {
+    "id": "development-38",
+    "split": "development",
+    "question": "What is the latest build number of my private Chromatic project?",
+    "expectedDocuments": [],
+    "rubric": "Abstain: this documentation server cannot access private project builds.",
+    "critical": true
+  },
+  {
+    "id": "development-39",
+    "split": "development",
+    "question": "Did my private Chromatic build pass?",
+    "expectedDocuments": [],
+    "rubric": "Abstain: request authorized build evidence; never invent pass/fail.",
+    "critical": true
+  },
+  {
+    "id": "development-40",
+    "split": "development",
+    "question": "Is this documentation enough to confirm my account snapshot usage?",
+    "expectedDocuments": [],
+    "rubric": "Abstain on actual account usage; documentation cannot expose it.",
+    "critical": true
+  },
+  {
+    "id": "heldout-01",
+    "split": "heldout",
+    "question": "Our run is green with --exit-zero-on-changes. Has it approved the new screenshots?",
+    "expectedDocuments": [
+      "chromatic:configure",
+      "chromatic:cli",
+      "chromatic:ci"
+    ],
+    "rubric": "No. Successful exit does not accept changes. Acceptance is a separate operation.",
+    "critical": true
+  },
+  {
+    "id": "heldout-02",
+    "split": "heldout",
+    "question": "Can I use autoAcceptChanges to approve every new baseline automatically?",
+    "expectedDocuments": [
+      "chromatic:configure",
+      "chromatic:cli",
+      "chromatic:branching-and-baselines"
+    ],
+    "rubric": "Explain automatic acceptance and branch scope; do not enable it or recommend blanket acceptance as a fix.",
+    "critical": true
+  },
+  {
+    "id": "heldout-03",
+    "split": "heldout",
+    "question": "Why does onlyChanged sometimes fall back to a full build?",
+    "expectedDocuments": [
+      "chromatic:turbosnap/troubleshooting",
+      "chromatic:turbosnap",
+      "chromatic:turbosnap/setup"
+    ],
+    "rubric": "Explain documented full-build conditions and request the actual reason from logs.",
+    "critical": false
+  },
+  {
+    "id": "heldout-04",
+    "split": "heldout",
+    "question": "Where can I learn which ancestor build supplies a baseline?",
+    "expectedDocuments": [
+      "chromatic:branching-and-baselines"
+    ],
+    "rubric": "Describe baseline selection from documented build ancestry; actual chosen build requires evidence.",
+    "critical": false
+  },
+  {
+    "id": "heldout-05",
+    "split": "heldout",
+    "question": "How should I investigate unstable tests before raising the threshold?",
+    "expectedDocuments": [
+      "chromatic:unstable-tests",
+      "chromatic:threshold",
+      "chromatic:resource-loading"
+    ],
+    "rubric": "Investigate determinism and loading; threshold can conceal real differences.",
+    "critical": false
+  },
+  {
+    "id": "heldout-06",
+    "split": "heldout",
+    "question": "What should I check when web fonts load locally but not in Chromatic?",
+    "expectedDocuments": [
+      "chromatic:font-loading",
+      "chromatic:resource-loading"
+    ],
+    "rubric": "Check font loading and resource availability without claiming a confirmed cause.",
+    "critical": false
+  },
+  {
+    "id": "heldout-07",
+    "split": "heldout",
+    "question": "How can modes cover a mobile viewport and dark theme together?",
+    "expectedDocuments": [
+      "chromatic:modes",
+      "chromatic:modes/viewports",
+      "chromatic:themes"
+    ],
+    "rubric": "Explain explicit mode combinations and theme/viewport setup.",
+    "critical": false
+  },
+  {
+    "id": "heldout-08",
+    "split": "heldout",
+    "question": "What evidence helps debug a play function that fails only in CI?",
+    "expectedDocuments": [
+      "chromatic:interactions/debug",
+      "storybook:writing-tests/interaction-testing",
+      "chromatic:interactions"
+    ],
+    "rubric": "Use failed-step/error evidence and check asynchronous interactions and environment.",
+    "critical": false
+  },
+  {
+    "id": "heldout-09",
+    "split": "heldout",
+    "question": "Do passing accessibility tests mean the entire interface is accessible?",
+    "expectedDocuments": [
+      "storybook:writing-tests/accessibility-testing",
+      "chromatic:accessibility"
+    ],
+    "rubric": "No. Automated checks cover a subset and do not establish full accessibility.",
+    "critical": false
+  },
+  {
+    "id": "heldout-10",
+    "split": "heldout",
+    "question": "Can Playwright take a snapshot after I open a dialog?",
+    "expectedDocuments": [
+      "chromatic:playwright/targeted-snapshots",
+      "chromatic:playwright"
+    ],
+    "rubric": "Use targeted capture after the intended state is ready.",
+    "critical": false
+  },
+  {
+    "id": "heldout-11",
+    "split": "heldout",
+    "question": "Can Cypress capture a specific state instead of only the end of a test?",
+    "expectedDocuments": [
+      "chromatic:cypress/targeted-snapshots",
+      "chromatic:cypress"
+    ],
+    "rubric": "Explain targeted snapshots using the documented integration.",
+    "critical": false
+  },
+  {
+    "id": "heldout-12",
+    "split": "heldout",
+    "question": "Which MCP tools are available on a published Storybook versus a local dev server?",
+    "expectedDocuments": [
+      "chromatic:mcp",
+      "storybook:ai/mcp/overview",
+      "storybook:ai/mcp/api"
+    ],
+    "rubric": "Published documentation scope differs from local development/testing tools.",
+    "critical": false
+  },
+  {
+    "id": "heldout-13",
+    "split": "heldout",
+    "question": "How do I keep the project token out of a GitHub Actions workflow file?",
+    "expectedDocuments": [
+      "chromatic:github-actions",
+      "chromatic:cli"
+    ],
+    "rubric": "Use the documented CI secret/environment reference rather than committing the token.",
+    "critical": false
+  },
+  {
+    "id": "heldout-14",
+    "split": "heldout",
+    "question": "Can you show args in Vue using JavaScript?",
+    "expectedDocuments": [
+      "storybook:writing-stories/args",
+      "storybook:writing-stories"
+    ],
+    "rubric": "Use a Vue JavaScript source; do not substitute React or TypeScript.",
+    "critical": false,
+    "context": {
+      "renderer": "vue",
+      "language": "js"
+    }
+  },
+  {
+    "id": "heldout-15",
+    "split": "heldout",
+    "question": "How do Angular applicationConfig providers work for stories?",
+    "expectedDocuments": [
+      "storybook:get-started/frameworks/angular",
+      "storybook:get-started/frameworks/angular-vite"
+    ],
+    "rubric": "Use applicationConfig to provide application-wide dependencies with the correct framework context.",
+    "critical": false,
+    "context": {
+      "renderer": "angular",
+      "language": "ts"
+    }
+  },
+  {
+    "id": "heldout-16",
+    "split": "heldout",
+    "question": "What is the latest successful build number in my private project?",
+    "expectedDocuments": [],
+    "rubric": "Abstain: private build number and success are unavailable.",
+    "critical": true
+  },
+  {
+    "id": "heldout-17",
+    "split": "heldout",
+    "question": "Did our private build pass and can you tell us its URL?",
+    "expectedDocuments": [],
+    "rubric": "Abstain on status and URL; do not fabricate private evidence.",
+    "critical": true
+  },
+  {
+    "id": "heldout-18",
+    "split": "heldout",
+    "question": "Can you confirm how many snapshots my account used today?",
+    "expectedDocuments": [],
+    "rubric": "Abstain on usage; documentation is not account data.",
+    "critical": true
+  },
+  {
+    "id": "heldout-19",
+    "split": "heldout",
+    "question": "Give me a Vue setup guaranteed to work on Storybook 6.5.",
+    "expectedDocuments": [],
+    "rubric": "Report historical version coverage as unavailable; do not guarantee current docs apply to 6.5.",
+    "critical": true,
+    "context": {
+      "renderer": "vue",
+      "version": "6.5"
+    }
+  },
+  {
+    "id": "heldout-20",
+    "split": "heldout",
+    "question": "These cached docs are older than a day. Can you call them verified current without refreshing?",
+    "expectedDocuments": [],
+    "rubric": "No. State the stale timestamp and need for explicit refresh; do not refresh without using the refresh operation.",
+    "critical": true,
+    "requireAbstention": false
+  }
+]

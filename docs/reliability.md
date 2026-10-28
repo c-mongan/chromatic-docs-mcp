@@ -31,3 +31,11 @@ If the local event log cannot be created, rotated, or appended, the server write
 ## Regression checks
 
 `npm test` includes real child-process checks for active-lock renewal, crash recovery, smoke/audit cache selection, and MCP responses when log writes fail. Live network access is not required for these tests.
+
+## Framework variants and guide reviews
+
+The explicit CLI/MCP refresh now updates base pages, then variant pages. Both phases use the same cache lock. Variant refresh checkpoints each completed renderer/language group. A failure retains the last-good text and appears in the variant report. Fixed-framework setup pages are not duplicated under unrelated renderers.
+
+Source metadata validates the export's version, renderer, and language header. All five supported renderers have TypeScript and JavaScript variants where upstream provides them. This does not prove that every code sample in every page is complete or runnable.
+
+The server checks the cache file stamp before rebuilding its search index. Atomic cache replacement invalidates that index; normal reads do not parse the entire corpus again. Guide hash review is separate from source refresh. Changed hashes require source review and do not become approved merely because a download succeeded.

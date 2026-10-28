@@ -1,0 +1,135 @@
+import { z } from "zod";
+import { rendererSchema, languageSchema } from "./context.js";
+const record = z.record(z.string(), z.unknown());
+const citation = z.looseObject({
+  url: z.string().url(),
+  version: z.string(),
+  sectionUrl: z.string().url().nullable().optional(),
+  linkStatus: z.enum(["verified", "unverified"]).optional(),
+  anchorCheckedAt: z.string().nullable().optional(),
+  excerptSha256: z.string().optional(),
+});
+const document = citation.extend({
+  id: z.string(),
+  source: z.enum(["chromatic", "storybook"]),
+  sha256: z.string(),
+  fetchedAt: z.string(),
+  renderer: rendererSchema.optional(),
+  language: languageSchema.optional(),
+});
+const health = z.looseObject({
+  scope: z.string(),
+  sources: z.array(
+    z.looseObject({
+      source: z.string(),
+      cached: z.number(),
+      stale: z.number(),
+      complete: z.boolean(),
+      coverageComplete: z.boolean(),
+      refreshHealthy: z.boolean(),
+      fresh: z.boolean(),
+    }),
+  ),
+  variants: z.array(record),
+});
+export const outputSchemas = {
+  capture_evidence: z.looseObject({
+    status: z.enum([
+      "captured",
+      "source_changed",
+      "ambiguous",
+      "too_large",
+      "unavailable",
+      "busy",
+    ]),
+    documentId: z.string(),
+    url: z.string().url(),
+    sectionUrl: z.string().url().nullable(),
+    revision: z.string(),
+    sourceSha256: z.string(),
+    excerptSha256: z.string(),
+    excerpt: z.string(),
+    startLine: z.number(),
+    endLine: z.number(),
+    version: z.string(),
+  }),
+  list_docs: z.looseObject({
+    revision: z.string(),
+    total: z.number(),
+    offset: z.number(),
+    nextOffset: z.number().nullable(),
+    documents: z.array(document.extend({ totalLines: z.number() })),
+    coverage: record,
+    context: record,
+  }),
+  search_docs: z.looseObject({
+    revision: z.string(),
+    results: z.array(
+      citation.extend({
+        id: z.string(),
+        sectionId: z.string(),
+        startLine: z.number(),
+        endLine: z.number(),
+        excerpt: z.string(),
+        sha256: z.string(),
+        stale: z.boolean(),
+      }),
+    ),
+    coverage: record,
+    context: record,
+  }),
+  read_doc: document.extend({
+    revision: z.string(),
+    text: z.string(),
+    startLine: z.number(),
+    endLine: z.number(),
+    totalLines: z.number(),
+    nextLine: z.number().nullable(),
+    sections: z.array(record),
+    section: record.nullable(),
+    stale: z.boolean(),
+  }),
+  docs_status: health.extend({ observability: record }),
+  refresh_docs: health,
+  get_guidance: z.looseObject({
+    revision: z.string(),
+    question: z.string(),
+    status: z.enum([
+      "unsupported",
+      "missing_coverage",
+      "no_match",
+      "needs_review",
+      "stale",
+      "ready",
+    ]),
+    context: record,
+    indexedVersions: z.array(z.string()),
+    documentation: z.array(
+      citation.extend({
+        documentId: z.string(),
+        sha256: z.string(),
+        stale: z.boolean(),
+        text: z.string(),
+        sectionId: z.string(),
+        startLine: z.number(),
+        endLine: z.number(),
+        nextLine: z.number().nullable(),
+      }),
+    ),
+    recommendations: z.array(
+      z.looseObject({
+        id: z.string(),
+        prerequisites: z.array(z.string()),
+        steps: z.array(z.string()),
+        verify: z.array(z.string()),
+        sourceIds: z.array(z.string()),
+        reviewRequired: z.boolean(),
+        sourceReview: z.array(record),
+      }),
+    ),
+    missingInformation: z.array(z.string()),
+    warnings: z.array(z.string()),
+    guideReviewedAt: z.string(),
+    instruction: z.string(),
+  }),
+};

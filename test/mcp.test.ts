@@ -53,20 +53,34 @@ test("real stdio MCP handshake, tool calls, validation, errors and diagnostics",
   const client = new Client({ name: "docs-mcp-test", version: "1.0" });
   try {
     await client.connect(transport);
+    assert.equal(client.getServerVersion()?.version, "0.2.0");
     const tools = await client.listTools();
     assert.deepEqual(tools.tools.map((tool) => tool.name).sort(), [
+      "capture_evidence",
       "docs_status",
+      "get_guidance",
       "list_docs",
       "read_doc",
       "refresh_docs",
       "search_docs",
     ]);
+    assert.ok(tools.tools.every((tool) => tool.outputSchema));
+    const guidance = await client.callTool({
+      name: "get_guidance",
+      arguments: { question: "Did my private build pass?" },
+    });
+    assert.equal(guidance.isError, undefined);
+    assert.equal(
+      (guidance.structuredContent as Record<string, unknown>)?.status,
+      "unsupported",
+    );
     const listed = await client.callTool({
       name: "list_docs",
       arguments: { limit: 1 },
     });
     assert.ok(Array.isArray(listed.content));
     const catalogue = JSON.parse(listed.content[0].text);
+    assert.deepEqual(listed.structuredContent, catalogue);
     assert.equal(catalogue.total, 2);
     assert.equal(catalogue.nextOffset, 1);
     assert.equal(catalogue.documents[0].id, "chromatic:configure");

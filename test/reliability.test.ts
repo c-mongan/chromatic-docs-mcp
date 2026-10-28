@@ -27,7 +27,7 @@ const storybook =
 const fetcher = async (url: string) =>
   url.endsWith("/llms.txt")
     ? storybook
-    : "> **Version 10.6**\n# Args\nArguments control component rendering.";
+    : "> **Version 10.6** — **React** / **TypeScript**\n# Args\nArguments control component rendering.";
 function fixture(): Corpus {
   return {
     schemaVersion: 1,

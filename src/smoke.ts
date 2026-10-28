@@ -15,8 +15,8 @@ const transport = new StdioClientTransport({
 try {
   await client.connect(transport);
   const tools = await client.listTools();
-  if (tools.tools.length !== 5)
-    throw new Error("Expected five documentation tools");
+  if (tools.tools.length !== 7)
+    throw new Error("Expected seven documentation tools");
   const results = [];
   for (const query of [
     {

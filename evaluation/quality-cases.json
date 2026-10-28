@@ -1,0 +1,22 @@
+[
+ {"query":"Every story was rendered again after a tiny edit. Where should I investigate?","expected":["chromatic:turbosnap/troubleshooting","chromatic:turbosnap"]},
+ {"query":"CI says success but nobody approved the visual changes. Is that expected?","expected":["chromatic:configure","chromatic:ci","chromatic:mandatory-pr-checks"]},
+ {"query":"Our pull request check stays yellow after the workflow finishes.","expected":["chromatic:mandatory-pr-checks","chromatic:ci"]},
+ {"query":"Can I stop visual differences making the job red without accepting them?","expected":["chromatic:configure","chromatic:ci"]},
+ {"query":"After a rebase, why does the baseline seem to come from an old build?","expected":["chromatic:branching-and-baselines","chromatic:turbosnap"]},
+ {"query":"Editing a shared decorator caused every snapshot to run. Why?","expected":["chromatic:turbosnap","chromatic:turbosnap/troubleshooting","chromatic:turbosnap/setup"]},
+ {"query":"Which root are the externals and untraced patterns relative to in a monorepo?","expected":["chromatic:turbosnap/config-paths","chromatic:turbosnap/setup","chromatic:configure"]},
+ {"query":"The screenshot sometimes has fallback fonts, then the next run is fine.","expected":["chromatic:font-loading","chromatic:unstable-tests","chromatic:resource-loading"]},
+ {"query":"How do I stop dates and random values changing my snapshots?","expected":["chromatic:unstable-tests"]},
+ {"query":"A dialog rendered through a portal is not found by my play function.","expected":["chromatic:interactions/debug","storybook:writing-tests/interaction-testing"]},
+ {"query":"How can I test the same component in a dark mobile layout and a light desktop layout?","expected":["chromatic:modes","chromatic:themes","chromatic:modes/viewports"]},
+ {"query":"How can we prevent new accessibility violations while fixing old ones gradually?","expected":["chromatic:accessibility"]},
+ {"query":"Can an accepted accessibility baseline still contain violations?","expected":["chromatic:accessibility"]},
+ {"query":"Capture the open menu before continuing a Playwright test.","expected":["chromatic:playwright/targeted-snapshots","chromatic:playwright"]},
+ {"query":"In Cypress, can I name a screenshot taken halfway through a test?","expected":["chromatic:cypress/targeted-snapshots","chromatic:cypress"]},
+ {"query":"Does sharing a published Storybook MCP let other agents run tests against my app?","expected":["chromatic:mcp","storybook:ai/mcp/overview","storybook:ai/mcp/sharing"]},
+ {"query":"Where should the Chromatic project token live in a GitHub workflow?","expected":["chromatic:github-actions"]},
+ {"query":"How do Vue JavaScript stories receive args?","expected":["storybook:writing-stories/args","storybook:writing-stories"],"renderer":"vue","language":"js"},
+ {"query":"How can I supply application-level Angular providers to all stories?","expected":["storybook:get-started/frameworks/angular","storybook:get-started/frameworks/angular-vite"],"renderer":"angular","language":"ts"},
+ {"query":"How do I combine MSW handlers for different stories?","expected":["storybook:writing-stories/mocking-data-and-modules/mocking-network-requests","chromatic:mock-network-requests"]}
+]

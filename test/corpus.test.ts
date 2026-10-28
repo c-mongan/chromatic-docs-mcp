@@ -470,7 +470,7 @@ test("all sitemap partitions are read before resolving exported canonical aliase
 test("valid HTML code examples are retained, but truncated page updates retain last-good content", async () => {
   const cache = await mkdtemp(join(tmpdir(), "docs-mcp-test-"));
   try {
-    const good = `> **Version 10.6**\n# Args\n\n\`\`\`html\n<html lang="en">valid example</html>\n\`\`\`\n${"Documentation context. ".repeat(100)}`;
+    const good = `> **Version 10.6** — **React** / **TypeScript**\n# Args\n\n\`\`\`html\n<html lang="en">valid example</html>\n\`\`\`\n${"Documentation context. ".repeat(100)}`;
     const fetcher = async (url: string) =>
       url.endsWith("/llms.txt") ? storybook : good;
     const first = await refresh(["storybook"], cache, fetcher);
@@ -478,7 +478,7 @@ test("valid HTML code examples are retained, but truncated page updates retain l
     const second = await refresh(["storybook"], cache, async (url) =>
       url.endsWith("/llms.txt")
         ? storybook
-        : "> **Version 10.6**\n# Args\nTruncated body.",
+        : "> **Version 10.6** — **React** / **TypeScript**\n# Args\nTruncated body.",
     );
     assert.equal(second.pages[0]?.sha256, first.pages[0]?.sha256);
     assert.match(second.reports[0]?.failed[0]?.error ?? "", /shrank/);

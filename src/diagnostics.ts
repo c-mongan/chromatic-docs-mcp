@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
+import { SERVER_VERSION } from "./version.js";
 import { CACHE, loadCorpus, status } from "./corpus.js";
 
 const logSchema = z.object({
@@ -42,6 +43,7 @@ export async function diagnostics(cache = CACHE) {
   );
   return {
     ...status(await loadCorpus(cache)),
+    serverVersion: SERVER_VERSION,
     observability: {
       destination:
         "Local stderr + bounded .cache/events.jsonl (1 MB plus one rotated file). No external telemetry.",

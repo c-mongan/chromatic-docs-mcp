@@ -262,7 +262,7 @@ try {
         "Official discovery reported errors",
       );
       const cached = corpus.pages.filter((page) => page.source === source);
-      const cachedUrls = new Set(cached.map((page) => page.url));
+      const cachedUrls = new Set(cached.map((page) => page.url.split("?")[0]!));
       const discovered = new Set(discovery.urls);
       const missing = [...discovered].filter((url) => !cachedUrls.has(url));
       const unexpected = [...cachedUrls].filter((url) => !discovered.has(url));

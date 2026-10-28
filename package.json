@@ -1,6 +1,6 @@
 {
   "name": "chromatic-storybook-docs-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -15,15 +15,22 @@
     "eval:answers": "node dist/src/evaluate-answers.js",
     "audit": "node dist/src/audit.js",
     "smoke": "node dist/src/smoke.js",
-    "check:updates": "npm test && npm run lint && npm run refresh && npm run eval && npm run smoke && npm run audit",
+    "check:updates": "npm test && npm run lint && npm run test:capture && npm run refresh && npm run eval && npm run eval:quality && npm run smoke && npm run smoke:evidence && npm run audit",
     "dashboard": "node dist/src/cli.js dashboard",
-    "start": "node dist/src/server.js",
+    "start": "node bin/chromatic-docs-mcp.mjs",
     "format": "prettier --write 'src/**/*.ts' 'test/**/*.ts' '*.json'",
-    "lint": "prettier --check 'src/**/*.ts' 'test/**/*.ts' '*.json'"
+    "lint": "prettier --check 'src/**/*.ts' 'test/**/*.ts' '*.json'",
+    "eval:benchmark": "node dist/src/evaluate-benchmark.js",
+    "test:capture": "npm run build && node --test dist/test/capture-browser.check.js",
+    "refresh:links": "node dist/src/cli.js links",
+    "smoke:evidence": "node dist/src/evidence-smoke.js",
+    "eval:quality": "node dist/src/evaluate-quality.js"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
     "cheerio": "^1.1.2",
+    "marked": "17.0.1",
+    "playwright": "1.64.1",
     "proper-lockfile": "4.1.2",
     "turndown": "^7.2.1",
     "turndown-plugin-gfm": "^1.0.2",
@@ -35,5 +42,8 @@
     "@types/turndown": "^5.0.5",
     "prettier": "^3.6.2",
     "typescript": "~6.0.3"
+  },
+  "bin": {
+    "chromatic-docs-mcp": "bin/chromatic-docs-mcp.mjs"
   }
 }
