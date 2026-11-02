@@ -9,6 +9,7 @@ import {
   loadCorpus,
   refresh,
   sourceSchema,
+  sourcesNeedingRefresh,
   status,
 } from "./corpus.js";
 
@@ -180,3 +181,16 @@ server.registerTool(
 );
 
 await server.connect(new StdioServerTransport());
+
+// Refresh stale or missing sources in the background. Tools keep serving the
+// last-good cache meanwhile; the refresh lock prevents concurrent writers.
+void (async () => {
+  try {
+    const due = sourcesNeedingRefresh(await loadCorpus());
+    if (!due.length) return;
+    const result = await observed("auto_refresh", () => refresh(due));
+    if (result.isError) throw new Error(result.content[0]?.text);
+  } catch (error) {
+    process.stderr.write(`Auto-refresh skipped: ${errorMessage(error)}\n`);
+  }
+})();
