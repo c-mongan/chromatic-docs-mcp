@@ -187,7 +187,9 @@ await server.connect(new StdioServerTransport());
 void (async () => {
   try {
     const due = sourcesNeedingRefresh(await loadCorpus());
-    if (due.length) await observed("auto_refresh", () => refresh(due));
+    if (!due.length) return;
+    const result = await observed("auto_refresh", () => refresh(due));
+    if (result.isError) throw new Error(result.content[0]?.text);
   } catch (error) {
     process.stderr.write(`Auto-refresh skipped: ${errorMessage(error)}\n`);
   }
