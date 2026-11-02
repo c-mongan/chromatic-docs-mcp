@@ -428,6 +428,22 @@ function pageId(source: Source, url: string): string {
   return `${source}:${new URL(url).pathname.replace(/^\/docs\/?/, "") || "index"}`;
 }
 
+export const STALE_AFTER_MS = 86_400_000;
+
+/** Sources with no cached pages or any page older than STALE_AFTER_MS. */
+export function sourcesNeedingRefresh(
+  corpus: Corpus,
+  now = Date.now(),
+): Source[] {
+  return (["chromatic", "storybook"] as const).filter((source) => {
+    const pages = corpus.pages.filter((page) => page.source === source);
+    return (
+      !pages.length ||
+      pages.some((page) => now - Date.parse(page.fetchedAt) > STALE_AFTER_MS)
+    );
+  });
+}
+
 export function status(corpus: Corpus) {
   const now = Date.now();
   return {
@@ -439,7 +455,7 @@ export function status(corpus: Corpus) {
       const report = corpus.reports.find((item) => item.source === source);
       const pages = corpus.pages.filter((page) => page.source === source);
       const stale = pages.filter(
-        (page) => now - Date.parse(page.fetchedAt) > 86_400_000,
+        (page) => now - Date.parse(page.fetchedAt) > STALE_AFTER_MS,
       ).length;
       return {
         source,

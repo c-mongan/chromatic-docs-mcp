@@ -13,6 +13,7 @@ import {
   loadCorpus,
   refresh,
   sitemapUrls,
+  sourcesNeedingRefresh,
   status,
   storybookIndex,
   type Corpus,
@@ -511,4 +512,34 @@ test("HTTP retrieval retries transient failures and rejects untrusted redirects"
     fetchText("https://chromatic.com/docs/cli"),
     /Not an allowed/,
   );
+});
+
+test("sources needing refresh are those that are empty or have a page older than a day", () => {
+  const now = Date.parse("2026-01-02T12:00:00.000Z");
+  const fresh = {
+    ...page("chromatic:a", "# A"),
+    fetchedAt: "2026-01-02T00:00:00.000Z",
+  };
+  const old = {
+    ...page("chromatic:b", "# B"),
+    fetchedAt: "2026-01-01T00:00:00.000Z",
+  };
+  const storybookPage = {
+    ...fresh,
+    id: "storybook:c",
+    source: "storybook" as const,
+  };
+  assert.deepEqual(
+    sourcesNeedingRefresh(corpus([fresh, storybookPage]), now),
+    [],
+  );
+  assert.deepEqual(
+    sourcesNeedingRefresh(corpus([fresh, old, storybookPage]), now),
+    ["chromatic"],
+  );
+  assert.deepEqual(sourcesNeedingRefresh(corpus([fresh]), now), ["storybook"]);
+  assert.deepEqual(sourcesNeedingRefresh(corpus([]), now), [
+    "chromatic",
+    "storybook",
+  ]);
 });

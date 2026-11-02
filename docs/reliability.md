@@ -18,6 +18,10 @@ The access audit reads every cached document and section through MCP. It compare
 
 For an answer evaluation, run `npm run eval:answers -- prompt`. Use its questions and JSON schema to collect answers through the MCP tools. Then run `npm run eval:answers -- /absolute/path/to/answers.json`. The evaluator checks structured facts and citation provenance. A person must still check that each quote supports its claim.
 
+## Automatic refresh
+
+When the server starts, it checks the cache. If a source has no pages, or any page is older than 24 hours, the server refreshes that source in the background. Tools keep answering from the last-good cache while the refresh runs, and the result is logged as `auto_refresh` in the event log. If another refresh holds the lock, the server skips this one and writes the reason to stderr. `refresh_docs` and `npm run refresh` still work as before.
+
 ## Refresh locks
 
 `proper-lockfile` creates the `refresh.lock` directory in the selected cache. It renews the lock every two seconds. A competing refresh fails while the lock is active. After a process stops without releasing its lock, retry after at least ten seconds without a heartbeat. The next refresh can recover the expired lock. If lock ownership is compromised, the process stops rather than continuing to write the cache.
