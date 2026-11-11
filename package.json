@@ -24,12 +24,14 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
     "cheerio": "^1.1.2",
+    "proper-lockfile": "4.1.2",
     "turndown": "^7.2.1",
     "turndown-plugin-gfm": "^1.0.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "@types/proper-lockfile": "^4.1.4",
     "@types/turndown": "^5.0.5",
     "prettier": "^3.6.2",
     "typescript": "~6.0.3"

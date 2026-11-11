@@ -51,6 +51,7 @@ const client = new Client({
 });
 const transport = new StdioClientTransport({
   command: process.execPath,
+  env: { DOCS_MCP_CACHE: CACHE },
   args: [fileURLToPath(new URL("./server.js", import.meta.url))],
   stderr: "pipe",
 });
