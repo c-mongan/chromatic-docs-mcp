@@ -1,6 +1,12 @@
 {
-  "name": "chromatic-storybook-docs-mcp",
+  "name": "chromatic-docs-mcp",
   "version": "0.1.0",
+  "description": "Unofficial local MCP server for the public Chromatic and Storybook docs, with cited answers.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/c-mongan/chromatic-docs-mcp.git"
+  },
   "private": true,
   "type": "module",
   "engines": {
