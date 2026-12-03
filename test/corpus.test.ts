@@ -565,7 +565,7 @@ test("retired-feature pages rank below current pages unless the query asks for t
     "chromatic:turbosnap/setup",
   );
   assert.equal(
-    index.search("sunsetting preserve missing")[0]?.id,
+    index.search("legacy TurboSnap onlyChanged")[0]?.id,
     "chromatic:sunsetting-preserve-missing",
   );
 });
