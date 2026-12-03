@@ -543,3 +543,29 @@ test("sources needing refresh are those that are empty or have a page older than
     "storybook",
   ]);
 });
+
+test("retired-feature pages rank below current pages unless the query asks for them", () => {
+  const index = new SearchIndex(
+    corpus([
+      page(
+        "chromatic:sunsetting-preserve-missing",
+        "# Sunsetting preserve-missing\n\nUse onlyChanged with TurboSnap instead.",
+        "Sunsetting preserve-missing",
+      ),
+      page(
+        "chromatic:turbosnap/setup",
+        "# Setup\n\nTurboSnap uses onlyChanged and the dependency graph to choose stories. " +
+          "Configure it in CI. ".repeat(40),
+        "Setup",
+      ),
+    ]),
+  );
+  assert.equal(
+    index.search("TurboSnap onlyChanged")[0]?.id,
+    "chromatic:turbosnap/setup",
+  );
+  assert.equal(
+    index.search("sunsetting preserve missing")[0]?.id,
+    "chromatic:sunsetting-preserve-missing",
+  );
+});

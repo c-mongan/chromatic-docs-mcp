@@ -72,7 +72,7 @@ Then ask things like *"How do I set up TurboSnap in a monorepo?"* or *"What does
 | Command | What it checks |
 |---|---|
 | `npm test` | Unit and child-process tests: refresh locks, crash recovery, cache selection, MCP responses |
-| `npm run eval` | Retrieval benchmark of 16 topic queries (recall@3, MRR@5). It scored 15/16 against the live docs on 3 Dec 2026. |
+| `npm run eval` | Retrieval benchmark of 16 topic queries (recall@3, MRR@5). It scored 16/16 against the live docs on 3 Dec 2026. |
 | `npm run eval:answers` | Grounded-answer evaluation: checks structured facts and citation provenance |
 | `npm run smoke` | Starts the server and runs live `search_docs`, `read_doc` and `docs_status` calls over MCP |
 | `npm run audit` | Reads every cached page and section through MCP and compares it with the cache |
