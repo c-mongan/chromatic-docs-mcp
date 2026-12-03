@@ -50,7 +50,7 @@ npm run refresh   # downloads the docs (about a minute)
 claude mcp add chromatic-docs -- node /absolute/path/to/chromatic-docs-mcp/dist/src/server.js
 ```
 
-### Claude Desktop, Cursor, VS Code and other clients
+### Claude Desktop, Cursor and other clients
 
 Add this to your client's MCP config:
 
@@ -58,6 +58,22 @@ Add this to your client's MCP config:
 {
   "mcpServers": {
     "chromatic-docs": {
+      "command": "node",
+      "args": ["/absolute/path/to/chromatic-docs-mcp/dist/src/server.js"]
+    }
+  }
+}
+```
+
+### VS Code
+
+VS Code uses a top-level `servers` key in `.vscode/mcp.json`:
+
+```json
+{
+  "servers": {
+    "chromatic-docs": {
+      "type": "stdio",
       "command": "node",
       "args": ["/absolute/path/to/chromatic-docs-mcp/dist/src/server.js"]
     }
@@ -73,7 +89,7 @@ Then ask things like *"How do I set up TurboSnap in a monorepo?"* or *"What does
 |---|---|
 | `npm test` | Unit and child-process tests: refresh locks, crash recovery, cache selection, MCP responses |
 | `npm run eval` | Retrieval benchmark of 16 topic queries (recall@3, MRR@5). It scored 16/16 against the live docs on 3 Dec 2026. |
-| `npm run eval:answers` | Grounded-answer evaluation: checks structured facts and citation provenance |
+| `npm run eval:answers -- prompt` | Grounded-answer evaluation: prints the questions and answer schema; then run `npm run eval:answers -- /absolute/path/to/answers.json` to check facts and citations ([details](docs/reliability.md)) |
 | `npm run smoke` | Starts the server and runs live `search_docs`, `read_doc` and `docs_status` calls over MCP |
 | `npm run audit` | Reads every cached page and section through MCP and compares it with the cache |
 | `npm run dashboard` | Read-only local diagnostics page |
