@@ -11,7 +11,7 @@ const cases = [
   {
     query: "TurboSnap onlyChanged dependency graph",
     source: "chromatic",
-    expected: ["turbosnap", "turbosnap/setup"],
+    expected: ["turbosnap", "turbosnap/setup", "turbosnap/dependency-tracing"],
   },
   {
     query: "branching baselines ancestor builds",
@@ -91,7 +91,7 @@ const cases = [
   {
     query: "MCP docs tools server",
     source: "storybook",
-    expected: ["ai/mcp/overview", "ai/mcp/api"],
+    expected: ["ai/reference/mcp-server", "ai/connect"],
   },
 ] as const;
 

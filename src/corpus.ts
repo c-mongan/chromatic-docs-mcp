@@ -480,6 +480,28 @@ const STOP = new Set(
     " ",
   ),
 );
+const RETIRED_TERMS = new Set([
+  "sunset",
+  "sunsetting",
+  "deprecated",
+  "deprecation",
+  "legacy",
+  "removed",
+  "migrate",
+  "migration",
+]);
+
+function pathTokens(id: string): string[] {
+  return tokens(id.slice(id.indexOf(":") + 1).replace(/[/-]/g, " "));
+}
+
+export function isRetired(page: { id: string; title: string }): boolean {
+  return [...tokens(page.title), ...pathTokens(page.id)].some(
+    (word) =>
+      word === "sunsetting" || word === "legacy" || word === "deprecated",
+  );
+}
+
 export function tokens(text: string): string[] {
   return (
     `${text} ${text.replace(/([a-z])([A-Z])/g, "$1 $2")}`
@@ -728,6 +750,7 @@ export class SearchIndex {
 
   search(query: string, source?: Source, limit = 5) {
     const words = [...new Set(tokens(query))];
+    const wantsRetired = words.some((word) => RETIRED_TERMS.has(word));
     const best = new Map<string, { chunk: Chunk; score: number }>();
     for (const chunk of this.chunks) {
       if (source && chunk.page.source !== source) continue;
@@ -745,8 +768,12 @@ export class SearchIndex {
         if (tokens(chunk.page.title).includes(word)) score += idf * 1.5;
         if (tokens(chunk.section.path.join(" ")).includes(word))
           score += idf * 0.5;
+        if (pathTokens(chunk.page.id).includes(word)) score += idf;
       }
       score *= 0.5 + matchedTerms / (words.length || 1);
+      // Pages about retired features match current option names often;
+      // rank them lower unless the query asks about retired features.
+      if (!wantsRetired && isRetired(chunk.page)) score *= 0.5;
       if (score > (best.get(chunk.page.id)?.score ?? 0))
         best.set(chunk.page.id, { chunk, score });
     }
